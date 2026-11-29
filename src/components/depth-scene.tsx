@@ -4,7 +4,10 @@ import { useEffect, useRef, useState } from "react";
 
 const TAU = Math.PI * 2;
 
+type FishKind = "minnow" | "angelfish" | "eel" | "puffer";
+
 type Fish = {
+  kind: FishKind;
   x: number;
   y: number;
   vx: number;
@@ -14,6 +17,11 @@ type Fish = {
   wander: number;
   phase: number;
   speed: number;
+  puff: number;
+  puffTarget: number;
+  puffHold: number;
+  screenX: number;
+  screenY: number;
 };
 
 type Bubble = {
@@ -58,7 +66,7 @@ export function DepthScene() {
   const wakeRef = useRef<() => void>(() => {});
   const feedRef = useRef<() => void>(() => {});
   const [paused, setPaused] = useState(false);
-  const [fed, setFed] = useState(0);
+  const [note, setNote] = useState("");
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -110,19 +118,32 @@ export function DepthScene() {
 
     function build() {
       const box = bounds();
-      const count = width < 480 ? 4 : 6;
-      fish = Array.from({ length: count }, () => {
+      const lineup: FishKind[] =
+        width < 480
+          ? ["minnow", "angelfish", "puffer", "eel"]
+          : ["minnow", "puffer", "angelfish", "minnow", "eel", "angelfish"];
+
+      fish = lineup.map((kind) => {
         const depth = rand(0.35, 1);
+        const scale =
+          kind === "eel" ? 0.72 : kind === "puffer" ? 0.95 : kind === "angelfish" ? 0.9 : 1;
+
         return {
+          kind,
           x: rand(box.left + 14, box.right - 14),
           y: rand(box.top + 14, box.bottom - 14),
           vx: rand(-8, 8),
           vy: rand(-3, 3),
-          size: (width < 480 ? 8 : 10.5) + depth * (width < 480 ? 4.5 : 6.5),
+          size: ((width < 480 ? 8 : 10.5) + depth * (width < 480 ? 4.5 : 6.5)) * scale,
           depth,
           wander: rand(0, TAU),
           phase: rand(0, TAU),
           speed: (width < 480 ? 11 : 14) + depth * 9,
+          puff: 0,
+          puffTarget: 0,
+          puffHold: 0,
+          screenX: 0,
+          screenY: 0,
         };
       });
 
@@ -221,11 +242,39 @@ export function DepthScene() {
         if (item.y < box.top + pad) dy += (box.top + pad - item.y) * 2.2;
         if (item.y > box.bottom - pad) dy -= (item.y - (box.bottom - pad)) * 2.2;
 
+        if (item.kind === "puffer" && item.puff > 0) {
+          const drag = 1 - item.puff * 0.78;
+          dx *= drag;
+          dy *= drag;
+        }
+
         const ease = Math.min(1, dt * 2.6);
         item.vx += (dx - item.vx) * ease;
         item.vy += (dy - item.vy) * ease;
         item.x = clamp(item.x + item.vx * dt, box.left, box.right);
         item.y = clamp(item.y + item.vy * dt, box.top, box.bottom);
+      }
+    }
+
+    function updatePuffers(dt: number) {
+      const still = reduce.matches;
+
+      for (const item of fish) {
+        if (item.kind !== "puffer") continue;
+
+        if (item.puffHold > 0) {
+          item.puffHold = Math.max(0, item.puffHold - dt);
+          if (item.puffHold === 0) item.puffTarget = 0;
+        }
+
+        if (still) {
+          item.puff = item.puffTarget;
+          continue;
+        }
+
+        const rate = item.puffTarget > item.puff ? 9 : 2.4;
+        item.puff += (item.puffTarget - item.puff) * Math.min(1, dt * rate);
+        if (Math.abs(item.puffTarget - item.puff) < 0.004) item.puff = item.puffTarget;
       }
     }
 
@@ -268,7 +317,11 @@ export function DepthScene() {
       }
     }
 
-    function drawFish(item: Fish, time: number, x: number, y: number) {
+    const fishFill = (depth: number) => `rgba(13, 21, 34, ${(0.5 + depth * 0.32).toFixed(3)})`;
+    const fishStroke = (depth: number, base = 0.42) =>
+      `rgba(207, 234, 224, ${(base + depth * 0.36).toFixed(3)})`;
+
+    function drawMinnow(item: Fish, time: number, x: number, y: number) {
       const size = item.size;
       const wag = Math.sin(time * 7.5 + item.phase) * size * 0.14;
       const dir = item.vx >= 0 ? 1 : -1;
@@ -299,9 +352,9 @@ export function DepthScene() {
         0,
       );
       ctx.closePath();
-      ctx.fillStyle = `rgba(13, 21, 34, ${(0.5 + item.depth * 0.32).toFixed(3)})`;
+      ctx.fillStyle = fishFill(item.depth);
       ctx.fill();
-      ctx.strokeStyle = `rgba(207, 234, 224, ${(0.42 + item.depth * 0.36).toFixed(3)})`;
+      ctx.strokeStyle = fishStroke(item.depth);
       ctx.lineWidth = size > 11 ? 1.1 : 0.9;
       ctx.stroke();
 
@@ -310,7 +363,7 @@ export function DepthScene() {
         ctx.moveTo(-size * 0.12, -size * 0.56);
         ctx.quadraticCurveTo(0, -size * 1.02, size * 0.3, -size * 0.5);
         ctx.lineWidth = 0.9;
-        ctx.strokeStyle = `rgba(207, 234, 224, ${(0.3 + item.depth * 0.2).toFixed(3)})`;
+        ctx.strokeStyle = fishStroke(item.depth, 0.3);
         ctx.stroke();
       }
 
@@ -320,6 +373,242 @@ export function DepthScene() {
       ctx.fill();
 
       ctx.restore();
+    }
+
+    function drawAngelfish(item: Fish, time: number, x: number, y: number) {
+      const size = item.size;
+      const wag = Math.sin(time * 6.2 + item.phase) * size * 0.1;
+      const dir = item.vx >= 0 ? 1 : -1;
+      const fill = fishFill(item.depth);
+      const stroke = fishStroke(item.depth);
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.lineWidth = size > 11 ? 1.1 : 0.9;
+
+      ctx.beginPath();
+      ctx.moveTo(-size * 0.58, 0);
+      ctx.lineTo(-size * 1.3, -size * 0.4 + wag);
+      ctx.quadraticCurveTo(-size * 1.08, 0, -size * 1.3, size * 0.4 + wag);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(size * 0.95, 0);
+      ctx.bezierCurveTo(
+        size * 0.82,
+        -size * 0.52,
+        size * 0.44,
+        -size * 0.98,
+        -size * 0.04,
+        -size * 1.12,
+      );
+      ctx.bezierCurveTo(-size * 0.34, -size * 0.86, -size * 0.48, -size * 0.34, -size * 0.6, 0);
+      ctx.bezierCurveTo(-size * 0.48, size * 0.34, -size * 0.34, size * 0.86, -size * 0.04, size * 1.12);
+      ctx.bezierCurveTo(size * 0.44, size * 0.98, size * 0.82, size * 0.52, size * 0.95, 0);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+
+      ctx.strokeStyle = fishStroke(item.depth, 0.18);
+      ctx.lineWidth = 0.9;
+      for (const offset of [-0.16, 0.26]) {
+        ctx.beginPath();
+        ctx.moveTo(size * offset, -size * 0.58);
+        ctx.quadraticCurveTo(size * (offset - 0.12), 0, size * offset, size * 0.58);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(207, 234, 224, 0.92)";
+      ctx.arc(size * 0.56, -size * 0.1, Math.max(0.7, size * 0.07), 0, TAU);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawEel(item: Fish, time: number, x: number, y: number) {
+      const size = item.size;
+      const dir = item.vx >= 0 ? 1 : -1;
+      const length = size * 4.2;
+      const steps = 18;
+      const spine: Array<[number, number]> = [];
+      const top: Array<[number, number]> = [];
+      const bottom: Array<[number, number]> = [];
+
+      for (let index = 0; index <= steps; index += 1) {
+        const t = index / steps;
+        spine.push([
+          size * 0.9 - t * length,
+          Math.sin(time * 4 + item.phase - t * 4.4) * size * 0.5 * (0.28 + t * 0.78),
+        ]);
+      }
+
+      for (let index = 0; index <= steps; index += 1) {
+        const t = index / steps;
+        const [px, py] = spine[Math.max(0, index - 1)];
+        const [nx, ny] = spine[Math.min(steps, index + 1)];
+        const tx = nx - px;
+        const ty = ny - py;
+        const span = Math.hypot(tx, ty) || 1;
+        const width = size * 0.27 * Math.pow(1 - t, 0.6) * Math.min(1, 0.42 + t * 6);
+        const ox = (-ty / span) * width;
+        const oy = (tx / span) * width;
+
+        top.push([spine[index][0] + ox, spine[index][1] + oy]);
+        bottom.push([spine[index][0] - ox, spine[index][1] - oy]);
+      }
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+      ctx.lineJoin = "round";
+
+      ctx.beginPath();
+      ctx.moveTo(top[0][0], top[0][1]);
+      for (let index = 1; index < steps; index += 1) {
+        const [px, py] = top[index];
+        const [nx, ny] = top[index + 1];
+        ctx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+      }
+      const tail = spine[steps];
+      ctx.lineTo(tail[0], tail[1]);
+      for (let index = steps; index > 0; index -= 1) {
+        const [px, py] = bottom[index];
+        const [nx, ny] = bottom[index - 1];
+        ctx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+      }
+      ctx.quadraticCurveTo(
+        spine[0][0] + size * 0.12,
+        spine[0][1],
+        top[0][0],
+        top[0][1],
+      );
+      ctx.closePath();
+      ctx.fillStyle = fishFill(item.depth);
+      ctx.fill();
+      ctx.strokeStyle = fishStroke(item.depth);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(top[4][0], top[4][1]);
+      for (let index = 5; index < 12; index += 1) {
+        const [px, py] = top[index];
+        const [nx, ny] = top[index + 1];
+        ctx.quadraticCurveTo(px, py, (px + nx) / 2, (py + ny) / 2);
+      }
+      ctx.strokeStyle = fishStroke(item.depth, 0.22);
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      const tipX = tail[0];
+      const tipY = tail[1];
+      ctx.beginPath();
+      ctx.moveTo(tipX + size * 0.02, tipY - size * 0.18);
+      ctx.quadraticCurveTo(tipX - size * 0.26, tipY, tipX + size * 0.02, tipY + size * 0.18);
+      ctx.strokeStyle = fishStroke(item.depth, 0.36);
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(207, 234, 224, 0.92)";
+      ctx.arc(
+        spine[1][0] - size * 0.02,
+        spine[1][1] - size * 0.07,
+        Math.max(0.7, size * 0.06),
+        0,
+        TAU,
+      );
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function drawPuffer(item: Fish, time: number, x: number, y: number) {
+      const size = item.size;
+      const puff = item.puff;
+      const radius = size * (0.8 + puff * 0.72);
+      const dir = item.vx >= 0 ? 1 : -1;
+      const fill = fishFill(item.depth);
+      const stroke = fishStroke(item.depth, 0.5);
+      const wag = Math.sin(time * 5 + item.phase) * size * 0.1;
+
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir, 1);
+
+      ctx.beginPath();
+      ctx.moveTo(-radius * 0.8, 0);
+      ctx.lineTo(-radius * 1.5, -radius * 0.34 + wag);
+      ctx.quadraticCurveTo(-radius * 1.22, 0, -radius * 1.5, radius * 0.34 + wag);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      const spikes = 16;
+      const spikeLength = radius * (0.07 + puff * 0.2);
+      ctx.strokeStyle = `rgba(207, 234, 224, ${(0.32 + item.depth * 0.24).toFixed(3)})`;
+      ctx.lineWidth = 1;
+      for (let index = 0; index < spikes; index += 1) {
+        const angle = (index / spikes) * TAU + Math.sin(time * 1.4 + item.phase) * 0.05;
+        const innerX = Math.cos(angle) * radius * 0.97;
+        const innerY = Math.sin(angle) * radius * 0.92;
+        ctx.beginPath();
+        ctx.moveTo(innerX, innerY);
+        ctx.lineTo(innerX + Math.cos(angle) * spikeLength, innerY + Math.sin(angle) * spikeLength);
+        ctx.stroke();
+      }
+
+      ctx.beginPath();
+      ctx.ellipse(0, 0, radius, radius * 0.94, 0, 0, TAU);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = size > 11 ? 1.2 : 1;
+      ctx.stroke();
+
+      const flap = Math.sin(time * 8.5 + item.phase) * radius * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(radius * 0.3, radius * 0.06);
+      ctx.quadraticCurveTo(radius * 0.16, radius * 0.34, -radius * 0.16, radius * 0.42 + flap);
+      ctx.strokeStyle = fishStroke(item.depth, 0.32);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(233, 242, 240, 0.95)";
+      ctx.arc(radius * 0.42, -radius * 0.24, Math.max(1.2, radius * 0.18), 0, TAU);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.fillStyle = "rgba(13, 21, 34, 0.9)";
+      ctx.arc(radius * 0.48, -radius * 0.24, Math.max(0.6, radius * 0.09), 0, TAU);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(radius * 0.84, radius * 0.16, radius * (0.06 + puff * 0.05), 0, TAU);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawFish(item: Fish, time: number, x: number, y: number) {
+      if (item.kind === "angelfish") drawAngelfish(item, time, x, y);
+      else if (item.kind === "eel") drawEel(item, time, x, y);
+      else if (item.kind === "puffer") drawPuffer(item, time, x, y);
+      else drawMinnow(item, time, x, y);
     }
 
     function drawWeed(x: number, baseY: number, tall: number, sway: number, alpha: number) {
@@ -558,12 +847,12 @@ export function DepthScene() {
       for (const item of ordered) {
         const ox = parX * (6 + item.depth * 16);
         const oy = parY * (4 + item.depth * 9) - shift * (8 + item.depth * 16);
-        drawFish(
-          item,
-          time,
-          item.x + ox,
-          item.y + oy + Math.sin(time * 2 + item.phase) * 1.1,
-        );
+        const fx = item.x + ox;
+        const fy = item.y + oy + Math.sin(time * 2 + item.phase) * 1.1;
+
+        item.screenX = fx;
+        item.screenY = fy;
+        drawFish(item, time, fx, fy);
       }
 
       drawDecor(time);
@@ -582,7 +871,10 @@ export function DepthScene() {
       }
 
       const still = reduce.matches;
-      const active = !still || pellets.length > 0 || ripples.length > 0;
+      const puffing = fish.some(
+        (item) => item.puffHold > 0 || Math.abs(item.puff - item.puffTarget) > 0.004,
+      );
+      const active = !still || pellets.length > 0 || ripples.length > 0 || puffing;
       if (!active) {
         draw();
         return;
@@ -598,6 +890,7 @@ export function DepthScene() {
       scroll += (targetScroll - scroll) * 0.08;
 
       updateFish(dt);
+      updatePuffers(dt);
       if (!still) updateBubbles(dt);
       updatePellets(dt);
       updateRipples(dt);
@@ -692,6 +985,28 @@ export function DepthScene() {
       const y = event.clientY - rect.top;
       if (x < 0 || y < 0 || x > rect.width || y > rect.height) return;
 
+      const puffer = fish.find(
+        (item) =>
+          item.kind === "puffer" &&
+          Math.hypot(x - item.screenX, y - item.screenY) < item.size * (1.25 + item.puff * 0.7),
+      );
+
+      if (puffer) {
+        puffer.puffTarget = 1;
+        puffer.puffHold = 2.4;
+        addRipple(puffer.screenX, puffer.screenY, 0.85);
+        setNote("Pufferfish puffed up.");
+
+        if (pausedRef.current || reduce.matches) {
+          puffer.puff = 1;
+          draw();
+        } else {
+          wake();
+        }
+
+        return;
+      }
+
       addFood(x, y);
     }
 
@@ -739,7 +1054,7 @@ export function DepthScene() {
 
   const handleFeed = () => {
     feedRef.current();
-    setFed((value) => value + 1);
+    setNote("Food dropped in the aquarium.");
   };
 
   return (
@@ -750,7 +1065,9 @@ export function DepthScene() {
           Aquarium
         </span>
         <span className="flex items-center gap-1 sm:gap-2">
-          <span className="mr-1 hidden text-tide sm:inline">Click the tank</span>
+          <span className="mr-1 hidden text-tide lg:inline">
+            Click the tank · poke the puffer
+          </span>
           <button
             type="button"
             onClick={handleFeed}
@@ -785,7 +1102,7 @@ export function DepthScene() {
       </div>
 
       <p role="status" aria-live="polite" className="sr-only">
-        {fed > 0 ? "Food dropped in the aquarium." : ""}
+        {note}
       </p>
 
       <ul className="mt-2 grid grid-cols-3 gap-3 border-t border-tide/15 pt-4 text-[10px] uppercase tracking-[0.14em] text-tide">
