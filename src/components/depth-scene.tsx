@@ -1066,7 +1066,7 @@ export function DepthScene() {
         </span>
         <span className="flex items-center gap-1 sm:gap-2">
           <span className="mr-1 hidden text-tide lg:inline">
-            Click the tank · poke the puffer
+            Click the tank
           </span>
           <button
             type="button"
