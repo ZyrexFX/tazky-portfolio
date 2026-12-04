@@ -19,6 +19,7 @@ const serif = Newsreader({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tazky-portfolio.vercel.app"),
   title: {
     default: `${site.name} | Portfolio`,
     template: `%s | ${site.name}`,
@@ -42,10 +43,34 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: "/",
     title: `${site.name} | Portfolio`,
     description:
       "Learning UI/UX and software engineering in Indonesia, building for the web with JavaScript and Python, then keeping the data tidy in MySQL or MongoDB.",
     siteName: site.name,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        type: "image/png",
+        alt: "Tazky Ferliansyah, Undergraduate B.Sc. Informatics in Bogor, Indonesia.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${site.name} | Portfolio`,
+    description:
+      "Learning UI/UX and software engineering in Indonesia, building for the web with JavaScript and Python, then keeping the data tidy in MySQL or MongoDB.",
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "Tazky Ferliansyah, Undergraduate B.Sc. Informatics in Bogor, Indonesia.",
+      },
+    ],
   },
 };
 

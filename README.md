@@ -103,6 +103,7 @@ public/
 
 - Kontak memakai `mailto:tazky.ferliansyah21@gmail.com` dan profil GitHub. Email muncul sebagai tombol aksen di bagian kontak, ikon surat di header, dan tautan di footer. Ubah di `src/data/site.ts` bila berubah.
 - `src/app/icon.svg` adalah monogram sementara `TF`. Ganti dengan logo final saat sudah siap.
+- `public/og.png` (1200×630) dipakai untuk `og:image` dan `twitter:image`, jadi tautan yang dibagikan ke WhatsApp atau media sosial punya thumbnail. Ganti file ini kalau nama, gelar, atau ringkasan berubah.
 - `src/data/site.ts` menyimpan tahun di footer. Perbarui saat tahun berganti atau ubah menjadi nilai dinamis.
 - Agar hasil build lebih tahan terhadap perubahan API, isi `fallback` dengan metadata terakhir yang valid.
 - Nama tampilan, logo `Tazky.F`, dan nama depan/belakang diambil dari `site` di `src/data/site.ts`.
