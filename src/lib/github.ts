@@ -1,4 +1,4 @@
-import { featuredRepos, site, type FeaturedRepo } from "@/data/site";
+import { featuredRepos, site, type FeaturedRepo, type ProjectPreview } from "@/data/site";
 
 type GitHubRepo = {
   name: string;
@@ -22,6 +22,7 @@ export type Project = {
   pushedAt: string;
   topics: string[];
   tags: string[];
+  preview: ProjectPreview | null;
   stale: boolean;
 };
 
@@ -44,6 +45,7 @@ function toProject(repo: GitHubRepo, entry: FeaturedRepo): Project {
     pushedAt: repo.pushed_at,
     topics: repo.topics ?? [],
     tags: entry.tags,
+    preview: entry.preview ?? null,
     stale: false,
   };
 }
@@ -60,6 +62,7 @@ function fallbackProject(entry: FeaturedRepo): Project {
     pushedAt: entry.fallback.pushedAt,
     topics: entry.fallback.topics,
     tags: entry.tags,
+    preview: entry.preview ?? null,
     stale: true,
   };
 }

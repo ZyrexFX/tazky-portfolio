@@ -31,6 +31,12 @@ Semua kurasi ada di `src/data/site.ts`, pada array `featuredRepos`.
   tags: ["Kategori", "Teknologi"],
   liveUrl: "https://contoh.com", // opsional
   description: "Deskripsi singkat", // opsional, menimpa deskripsi GitHub
+  preview: { // opsional, thumbnail kecil di kiri judul
+    src: "/previews/nama-repo.webp",
+    width: 640,
+    height: 400,
+    alt: "Deskripsi isi screenshot"
+  },
   fallback: {
     name: "nama-repo",
     description: "Deskripsi cadangan",
@@ -50,6 +56,8 @@ Cara kerjanya:
 2. Metadata diperbarui paling cepat setiap satu jam (`revalidate`).
 3. Jika API gagal, halaman memakai data `fallback` dan menampilkan catatan bahwa data sedang memakai salinan tersimpan.
 4. Jika daftar kosong, halaman menampilkan empty state yang mengarah ke GitHub.
+
+Repo yang punya situs live bisa diberi `preview`: screenshot 1440×900 yang disimpan sebagai WebP 640×400 di `public/previews/`. Thumbnail ini tampil kecil di kiri judul dan deskripsi, bukan showcase besar, dan menaut ke situs live.
 
 Untuk menaikkan batas rate limit GitHub API, set `GITHUB_TOKEN` (personal access token tanpa scope khusus) di environment. Tanpa token, batasnya 60 permintaan per jam per IP.
 
@@ -83,6 +91,7 @@ src/
   lib/github.ts      Pengambilan dan normalisasi data GitHub
 public/
   contours-*.svg     Lapisan garis kontur untuk parallax
+  previews/          Thumbnail kecil proyek (WebP 640×400)
   showcase/          Screenshot situs untuk showcase (WebP)
 ```
 
