@@ -15,6 +15,53 @@ export const site = {
   year: 2026,
 } as const;
 
+export type Showcase = {
+  name: string;
+  url: string;
+  displayUrl: string;
+  description: string;
+  tags: string[];
+  note: string;
+  desktop: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
+  mobile: {
+    src: string;
+    width: number;
+    height: number;
+    alt: string;
+  };
+};
+
+/**
+ * The one project shown as a website, not a repo card.
+ * Its repository is private, so the screenshots and the live URL are the proof.
+ */
+export const showcase: Showcase = {
+  name: "ruangGheva",
+  url: "https://ruanggheva.site",
+  displayUrl: "ruanggheva.site",
+  description:
+    "A warm landing page for a children's tutoring service in Bogor, plus a small admin panel behind it. Parents can meet the teacher, check programmes and prices, pick a weekly slot, and register from their phone.",
+  tags: ["Landing page", "Admin panel", "Next.js", "TypeScript"],
+  note: "The repository is private, so there's no code link for this one. The live site is open to visit.",
+  desktop: {
+    src: "/showcase/ruanggheva-desktop.webp",
+    width: 1440,
+    height: 900,
+    alt: "ruangGheva homepage on a desktop screen: a cream hero that reads “Tempat belajar yang hangat untuk si kecil bertumbuh”, with an illustration of two children reading at a desk and a weekly class card.",
+  },
+  mobile: {
+    src: "/showcase/ruanggheva-mobile.webp",
+    width: 780,
+    height: 1688,
+    alt: "The same ruangGheva homepage on a phone, with the hero stacked above full-width register and WhatsApp buttons.",
+  },
+};
+
 export type FeaturedRepo = {
   repo: string;
   tags: string[];

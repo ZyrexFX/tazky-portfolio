@@ -1,7 +1,8 @@
+import Image from "next/image";
 import { Suspense } from "react";
 import { ExternalIcon } from "@/components/external-icon";
 import { SectionLabel } from "@/components/section-label";
-import { site } from "@/data/site";
+import { showcase, site } from "@/data/site";
 import { getFeaturedProjects, type Project } from "@/lib/github";
 
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
@@ -44,12 +45,123 @@ export function Projects() {
         </div>
 
         <div className="mt-12">
-          <Suspense fallback={<ProjectsSkeleton />}>
-            <ProjectList />
-          </Suspense>
+          <ShowcaseBlock />
+
+          <div className="mt-16">
+            <Suspense fallback={<ProjectsSkeleton />}>
+              <ProjectList />
+            </Suspense>
+          </div>
         </div>
       </div>
     </section>
+  );
+}
+
+function ShowcaseBlock() {
+  return (
+    <article aria-labelledby="showcase-title" className="border-t border-tide/15 pt-10 lg:pt-12">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:items-end lg:gap-12">
+        <div>
+          <p className="flex items-center gap-2.5 text-[10px] uppercase tracking-[0.2em] text-tide">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+            Featured build · Live site
+          </p>
+          <h3
+            id="showcase-title"
+            className="mt-4 font-serif text-[clamp(2.8rem,5.6vw,4.6rem)] leading-none tracking-[-0.03em] text-paper"
+          >
+            {showcase.name}
+            <span className="text-accent">.</span>
+          </h3>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-mist">
+            {showcase.description}
+          </p>
+        </div>
+
+        <div className="lg:pb-1">
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] uppercase tracking-[0.16em] text-tide">
+            {showcase.tags.map((tag, index) => (
+              <span key={tag} className="flex items-center gap-3">
+                {index > 0 ? (
+                  <span aria-hidden="true" className="text-tide/40">
+                    /
+                  </span>
+                ) : null}
+                {tag}
+              </span>
+            ))}
+          </p>
+
+          <a
+            href={showcase.url}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-accent-solid px-5 text-sm font-medium text-paper transition-colors hover:bg-accent-solid-hover"
+          >
+            Visit {showcase.displayUrl}
+            <ExternalIcon className="size-3.5" />
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+
+          <p className="mt-4 max-w-xs text-xs leading-relaxed text-tide">{showcase.note}</p>
+        </div>
+      </div>
+
+      <figure className="mt-8">
+        <a
+          href={showcase.url}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={`${showcase.name} live site (opens in a new tab)`}
+          className="group grid gap-5 md:grid-cols-[minmax(0,1fr)_10rem] md:items-end lg:grid-cols-[minmax(0,1fr)_11rem] lg:gap-8"
+        >
+          <div className="overflow-hidden rounded-lg border border-tide/25 bg-abyss transition-colors group-hover:border-tide/60">
+            <div className="flex items-center gap-3 border-b border-tide/20 bg-shelf/20 px-4 py-3">
+              <span aria-hidden="true" className="flex gap-1.5">
+                <span className="size-2 rounded-full bg-tide/30" />
+                <span className="size-2 rounded-full bg-tide/30" />
+                <span className="size-2 rounded-full bg-tide/30" />
+              </span>
+              <span className="truncate text-[11px] tracking-wide text-tide">
+                {showcase.displayUrl}
+              </span>
+              <span className="ml-auto hidden items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-tide sm:flex">
+                <span aria-hidden="true" className="size-1.5 rounded-full bg-accent" />
+                Live
+              </span>
+            </div>
+            <Image
+              src={showcase.desktop.src}
+              alt={showcase.desktop.alt}
+              width={showcase.desktop.width}
+              height={showcase.desktop.height}
+              sizes="(min-width: 1152px) 880px, (min-width: 768px) calc(100vw - 240px), calc(100vw - 40px)"
+              className="block w-full"
+            />
+          </div>
+
+          <div className="hidden md:block">
+            <div className="overflow-hidden rounded-lg border border-tide/25 bg-abyss">
+              <Image
+                src={showcase.mobile.src}
+                alt={showcase.mobile.alt}
+                width={showcase.mobile.width}
+                height={showcase.mobile.height}
+                sizes="(min-width: 1024px) 176px, 160px"
+                className="block w-full"
+              />
+            </div>
+            <p className="mt-3 text-[10px] uppercase tracking-[0.16em] text-tide">On a phone</p>
+          </div>
+        </a>
+
+        <figcaption className="mt-4 flex flex-col gap-1.5 text-xs leading-relaxed text-tide sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+          <span>Landing page for a children&apos;s tutoring service in Bogor, Indonesia.</span>
+          <span className="shrink-0">Screenshots · {showcase.displayUrl}</span>
+        </figcaption>
+      </figure>
+    </article>
   );
 }
 
@@ -79,7 +191,8 @@ async function ProjectList() {
 
   return (
     <>
-      <ol className="border-t border-tide/15">
+      <p className="text-[10px] uppercase tracking-[0.2em] text-tide">More from GitHub</p>
+      <ol className="mt-4 border-t border-tide/15">
         {projects.map((project, index) => (
           <li key={project.slug} className="border-b border-tide/15">
             <ProjectRow project={project} index={index + 1} />
@@ -94,7 +207,7 @@ async function ProjectList() {
       ) : null}
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-mist">These are the only projects I&apos;ve picked so far.</p>
+        <p className="text-sm text-mist">These are the public repos I&apos;ve picked so far.</p>
         <a
           href={`${site.githubUrl}?tab=repositories`}
           target="_blank"
@@ -206,10 +319,11 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
 function ProjectsSkeleton() {
   return (
     <div>
+      <p className="text-[10px] uppercase tracking-[0.2em] text-tide">More from GitHub</p>
       <p role="status" className="sr-only">
         Loading projects from GitHub.
       </p>
-      <div aria-hidden="true" className="border-t border-tide/15">
+      <div aria-hidden="true" className="mt-4 border-t border-tide/15">
         <div className="grid gap-8 border-b border-tide/15 py-12 md:grid-cols-[72px_minmax(0,1fr)] lg:grid-cols-[104px_minmax(0,1.25fr)_minmax(230px,0.75fr)] lg:gap-12">
           <div className="skeleton h-8 w-12 bg-shelf" />
           <div>

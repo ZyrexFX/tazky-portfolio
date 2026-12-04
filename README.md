@@ -2,7 +2,7 @@
 
 Satu halaman portofolio untuk Tazky Ferliansyah (`ZyrexFX`), dibangun dengan Next.js App Router, TypeScript, dan Tailwind CSS v4.
 
-Halaman ini adalah fondasi awal. Proyek GitHub yang tampil dipilih manual, bukan mengambil semua repositori publik.
+Halaman ini adalah fondasi awal. Proyek GitHub yang tampil dipilih manual, bukan mengambil semua repositori publik. Satu proyek dengan repo privat ditampilkan sebagai showcase website, bukan kartu repo.
 
 ## Menjalankan
 
@@ -53,6 +53,17 @@ Cara kerjanya:
 
 Untuk menaikkan batas rate limit GitHub API, set `GITHUB_TOKEN` (personal access token tanpa scope khusus) di environment. Tanpa token, batasnya 60 permintaan per jam per IP.
 
+## Showcase website
+
+Proyek yang reponya privat tidak bisa memakai `featuredRepos`. Untuk itu ada objek `showcase` di `src/data/site.ts`: nama, URL live, deskripsi, tag, catatan repo privat, dan dua gambar (desktop + ponsel) di `public/showcase/`.
+
+1. Ambil screenshot situs pada lebar desktop (1440px) dan ponsel (390px).
+2. Simpan sebagai WebP di `public/showcase/`.
+3. Perbarui `src` dan ukuran `width`/`height` di `showcase` agar rasio gambar tetap benar.
+4. Bagian Work menampilkan screenshot dalam bingkai peramban, tautan ke situs live, dan catatan bahwa reponya privat.
+
+Saat ini showcase diisi oleh `ruangGheva` (<https://ruanggheva.site>).
+
 ## Struktur
 
 ```text
@@ -62,16 +73,17 @@ src/
     page.tsx         Hero, tentang, kontak
     globals.css      Token warna Tailwind, parallax, skeleton, fokus
   components/
-    projects.tsx     Daftar proyek, loading, error, empty state
+    projects.tsx     Showcase website, daftar proyek, loading, error, empty state
     depth-scene.tsx  Akuarium interaktif di hero (kursor, gulir, klik untuk memberi makan)
     parallax-backdrop.tsx
     depth-rail.tsx   Navigasi progres di sisi kiri (desktop)
     site-header.tsx
     site-footer.tsx
-  data/site.ts       Profil dan daftar repo pilihan
+  data/site.ts       Profil, showcase, dan daftar repo pilihan
   lib/github.ts      Pengambilan dan normalisasi data GitHub
 public/
   contours-*.svg     Lapisan garis kontur untuk parallax
+  showcase/          Screenshot situs untuk showcase (WebP)
 ```
 
 ## Arah desain
@@ -82,7 +94,7 @@ public/
 - **Scene interaktif**: akuarium garis di samping nama. Empat jenis ikan berenang di dalam batas yang tidak digambar (ikan kecil, angelfish bersirip tinggi, belut bergelombang, dan ikan buntal), kursor membuat ikan menghindar, gulir menggeser lapisan, dan klik di dalam akuarium menebar pakan. Klik ikan buntal membuatnya mengembang dan menebar duri selama beberapa detik, lalu mengempis lagi. Tombol `Feed` menjadi jalur keyboard, tombol `Pause` menghentikan animasi latar, dan gerak ambient berhenti saat `prefers-reduced-motion` aktif.
 - **Navigasi**: underline pada navbar mengikuti bagian aktif dan bergerak halus saat berpindah bagian, baik di desktop maupun menu seluler.
 - **Scrollbar**: ramping 6px, tanpa tombol panah atas dan bawah, dengan thumb yang menyala saat disentuh.
-- **Ritme**: bagian proyek berupa daftar editorial bernomor, bagian tentang asimetris dengan angka besar, bagian kontak menyatu dengan latar gelap. Tidak ada tiga kartu fitur atau statistik palsu.
+- **Ritme**: bagian proyek dibuka dengan showcase website berbingkai peramban, lalu daftar editorial bernomor untuk repo publik. Bagian tentang asimetris dengan angka besar, bagian kontak menyatu dengan latar gelap. Tidak ada tiga kartu fitur atau statistik palsu.
 - **Bahasa**: seluruh isi halaman memakai bahasa Inggris dengan nada santai namun tetap rapi. Kode dan dokumentasi tetap memakai bahasa Indonesia.
 - **Dial**: ENERGY 2 / RHYTHM 3 / MOTION 3.
 - **Data**: hanya fakta dari profil GitHub dan repositori yang dipilih. Tidak ada testimoni, angka pengguna, atau klaim sertifikasi.
