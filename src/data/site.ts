@@ -47,7 +47,7 @@ export const showcase: Showcase = {
   description:
     "A warm landing page for a children's tutoring service in Bogor, plus a small admin panel behind it. Parents can meet the teacher, check programmes and prices, pick a weekly slot, and register from their phone.",
   tags: ["Landing page", "Admin panel", "Next.js", "TypeScript"],
-  note: "The repository is private, so there's no code link for this one. The live site is open to visit.",
+  note: "The repository is private, but live site is open to visit.",
   desktop: {
     src: "/showcase/ruanggheva-desktop.webp",
     width: 1440,
