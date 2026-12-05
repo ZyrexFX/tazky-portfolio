@@ -62,19 +62,11 @@ export const showcase: Showcase = {
   },
 };
 
-export type ProjectPreview = {
-  src: string;
-  width: number;
-  height: number;
-  alt: string;
-};
-
 export type FeaturedRepo = {
   repo: string;
   tags: string[];
   liveUrl?: string;
   description?: string;
-  preview?: ProjectPreview;
   fallback: {
     name: string;
     description: string;
@@ -100,12 +92,6 @@ export const featuredRepos: FeaturedRepo[] = [
     liveUrl: "https://flagmint.vercel.app",
     description:
       "A flag, capital, and subdivision flag quiz in Indonesian and English. Short rounds, typed answers.",
-    preview: {
-      src: "/previews/flagmint.webp",
-      width: 640,
-      height: 400,
-      alt: "flagmint homepage on a desktop screen: a dark quiz page that reads “Dunia, satu bendera setiap kali.”, with a sample flag question card beside it.",
-    },
     fallback: {
       name: "flagmint",
       description:
@@ -124,12 +110,6 @@ export const featuredRepos: FeaturedRepo[] = [
     liveUrl: "https://sentimen-access-kai.vercel.app",
     description:
       "Review sentiment for Access by KAI, from TF-IDF and a LinearSVC model behind FastAPI to a React front end.",
-    preview: {
-      src: "/previews/sentimen-access-kai.webp",
-      width: 640,
-      height: 400,
-      alt: "sentimen-access-kai homepage on a desktop screen: a light dashboard that reads “Pahami sentimen ulasan Access by KAI”, with a review input and a three-stage model explanation.",
-    },
     fallback: {
       name: "sentimen-access-kai",
       description:

@@ -227,34 +227,13 @@ function ProjectRow({ project, index }: { project: Project; index: number }) {
   const repositoryLabel = `Source code for ${project.name}`;
 
   return (
-    <article className="grid gap-8 py-12 md:grid-cols-[144px_minmax(0,1fr)] lg:grid-cols-[160px_minmax(0,1.25fr)_minmax(220px,0.7fr)] lg:gap-12">
-      <div className="flex items-center gap-5 md:flex-col md:items-start md:gap-6">
-        <p
-          aria-hidden="true"
-          className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] italic leading-none text-tide/50"
-        >
-          {String(index).padStart(2, "0")}
-        </p>
-
-        {project.preview ? (
-          <a
-            href={project.homepage ?? project.url}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`${project.name} live site preview (opens in a new tab)`}
-            className="group block w-28 shrink-0 overflow-hidden rounded-lg border border-tide/25 bg-abyss transition-colors hover:border-tide/60 md:w-full"
-          >
-            <Image
-              src={project.preview.src}
-              alt={project.preview.alt}
-              width={project.preview.width}
-              height={project.preview.height}
-              sizes="(min-width: 1024px) 160px, (min-width: 768px) 144px, 112px"
-              className="block aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-            />
-          </a>
-        ) : null}
-      </div>
+    <article className="grid gap-8 py-12 md:grid-cols-[72px_minmax(0,1fr)] lg:grid-cols-[104px_minmax(0,1.25fr)_minmax(230px,0.75fr)] lg:gap-12">
+      <p
+        aria-hidden="true"
+        className="font-serif text-[clamp(2.4rem,4vw,3.6rem)] italic leading-none text-tide/50"
+      >
+        {String(index).padStart(2, "0")}
+      </p>
 
       <div>
         <h3 className="font-serif text-[clamp(2.6rem,4.6vw,4.1rem)] leading-none tracking-[-0.03em] text-paper">
@@ -345,11 +324,8 @@ function ProjectsSkeleton() {
         Loading projects from GitHub.
       </p>
       <div aria-hidden="true" className="mt-4 border-t border-tide/15">
-        <div className="grid gap-8 border-b border-tide/15 py-12 md:grid-cols-[144px_minmax(0,1fr)] lg:grid-cols-[160px_minmax(0,1.25fr)_minmax(220px,0.7fr)] lg:gap-12">
-          <div className="flex items-center gap-5 md:flex-col md:items-start md:gap-6">
-            <div className="skeleton h-8 w-12 bg-shelf" />
-            <div className="skeleton aspect-[16/10] w-28 shrink-0 bg-shelf/70 md:w-full" />
-          </div>
+        <div className="grid gap-8 border-b border-tide/15 py-12 md:grid-cols-[72px_minmax(0,1fr)] lg:grid-cols-[104px_minmax(0,1.25fr)_minmax(230px,0.75fr)] lg:gap-12">
+          <div className="skeleton h-8 w-12 bg-shelf" />
           <div>
             <div className="skeleton h-10 w-52 bg-shelf" />
             <div className="skeleton mt-6 h-3 w-full max-w-md bg-shelf/70" />
